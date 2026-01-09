@@ -47,6 +47,8 @@ export interface GameState {
     chanceCards: Card[];
     communityChestCards: Card[];
     currentPlayerTurn?: string; // ID of player whose turn it is (optional feature)
+    isGameActive: boolean;
+    lastModified: number;
 }
 
 import { writable } from 'svelte/store';
@@ -64,6 +66,8 @@ const initialState: GameState = {
     settings: initialSettings,
     chanceCards: [],
     communityChestCards: [],
+    isGameActive: false,
+    lastModified: Date.now(),
 };
 
 function createGameStore() {
@@ -83,6 +87,8 @@ function createGameStore() {
                 ...initialState,
                 players,
                 settings,
+                isGameActive: true,
+                lastModified: Date.now(),
                 events: [{
                     id: crypto.randomUUID(),
                     timestamp: Date.now(),
@@ -93,6 +99,20 @@ function createGameStore() {
             };
             set(newState);
             saveToStorage(newState);
+        },
+        exitToMenu: () => {
+            update(state => {
+                const newState = { ...state, isGameActive: false };
+                saveToStorage(newState);
+                return newState;
+            });
+        },
+        resumeGame: () => {
+            update(state => {
+                const newState = { ...state, isGameActive: true };
+                saveToStorage(newState);
+                return newState;
+            });
         },
         addTransaction: (event: GameEvent) => {
             update(state => {
@@ -129,7 +149,8 @@ function createGameStore() {
 
 function saveToStorage(state: GameState) {
     if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('monopoly_game_state', JSON.stringify(state));
+        const updatedState = { ...state, lastModified: Date.now() };
+        localStorage.setItem('monopoly_game_state', JSON.stringify(updatedState));
     }
 }
 

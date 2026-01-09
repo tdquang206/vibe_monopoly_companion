@@ -143,5 +143,32 @@
         flex-direction: column;
         min-width: 300px;
         padding-top: 1rem;
+        gap: 1rem;
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+        .form-container {
+            min-width: 280px;
+            max-width: 100%;
+        }
+
+        /* Larger touch targets for mobile */
+        .form-container :global(.mdc-text-field),
+        .form-container :global(.mdc-select) {
+            min-height: 56px;
+        }
+
+        .form-container :global(.mdc-button) {
+            min-height: 48px;
+            padding: 0 24px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .form-container {
+            min-width: 100%;
+            padding-top: 0.5rem;
+        }
     }
 </style>

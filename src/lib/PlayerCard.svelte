@@ -76,12 +76,13 @@
     }
 
     .player-card-container :global(.mdc-card) {
-        border-radius: 16px !important;
+        border-radius: 12px !important;
         box-shadow:
             0 4px 6px rgba(0, 0, 0, 0.1),
             0 1px 3px rgba(0, 0, 0, 0.08);
         overflow: hidden;
         position: relative;
+        min-height: 120px;
     }
 
     .player-card-container :global(.mdc-card)::after {
@@ -106,17 +107,72 @@
         align-items: center;
         position: relative;
         z-index: 1;
+        margin-bottom: 0.25rem;
+    }
+
+    .header h2 {
+        font-size: 1.1rem;
+        line-height: 1.2;
     }
 
     .balance-display {
         text-align: center;
-        padding: 1rem 0;
+        padding: 0.25rem 0;
         position: relative;
         z-index: 1;
+    }
+
+    .balance-display h1 {
+        font-size: 1.75rem;
+        line-height: 1.1;
     }
 
     .properties-glance {
         position: relative;
         z-index: 1;
+        font-size: 0.8rem;
+        opacity: 0.9;
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+        .player-card-container {
+            margin-bottom: 0;
+        }
+
+        .player-card-container :global(.mdc-card) {
+            min-height: 100px;
+        }
+
+        .header h2 {
+            font-size: 1rem;
+        }
+
+        .balance-display {
+            padding: 0.25rem 0;
+        }
+
+        .balance-display h1 {
+            font-size: 1.5rem;
+        }
+
+        .properties-glance {
+            font-size: 0.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .player-card-container :global(.mdc-card) {
+            min-height: 90px;
+            border-radius: 10px !important;
+        }
+
+        .header h2 {
+            font-size: 0.95rem;
+        }
+
+        .balance-display h1 {
+            font-size: 1.35rem;
+        }
     }
 </style>
