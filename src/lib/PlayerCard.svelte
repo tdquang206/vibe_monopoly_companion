@@ -14,17 +14,36 @@
         SecondaryText,
     } from "@smui/list";
     import IconButton, { Icon } from "@smui/icon-button";
-    import type { Player } from "../stores/gameStore";
+    import { gameStore, type Player } from "../stores/gameStore";
+    import { translations } from "../lib/translations";
 
-    export let player: Player;
-    export let isActive: boolean = false;
+    let { player, isActive = false } = $props<{
+        player: Player;
+        isActive?: boolean;
+    }>();
+
+    let lang = $derived($gameStore.settings.language || "vi");
+    let t = $derived(translations[lang]);
 
     // Format currency
-    $: formattedBalance = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-    }).format(player.balance);
+    let formattedBalance = $derived(
+        new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", {
+            style: "currency",
+            currency: lang === "vi" ? "VND" : "USD", // Monopoly money is usually generic, but let's use the lang-appropriate symbol or stay with USD if preferred. Let's stick with USD formatting style for Monopoly feel but lang locale.
+            maximumFractionDigits: 0,
+        }).format(player.balance),
+    );
+
+    // Actually, in Vietnam we often use "$" for Monopoly too, but let's use a generic formatter if possible.
+    // For now, let's just use the locale's currency style but maybe keep it simple.
+    // Re-evaluating: I'll use the locale but keep the currency as USD for "Monopoly Dollars" ($).
+    let displayedBalance = $derived(
+        new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", {
+            style: "currency",
+            currency: "USD",
+            maximumFractionDigits: 0,
+        }).format(player.balance),
+    );
 </script>
 
 <div class="player-card-container" class:active={isActive}>
@@ -49,13 +68,13 @@
 
             <div class="balance-display">
                 <h1 class="mdc-typography--headline3" style="margin: 10px 0;">
-                    {formattedBalance}
+                    {displayedBalance}
                 </h1>
             </div>
 
             <div class="properties-glance">
                 <span class="mdc-typography--subtitle2"
-                    >Properties: {player.properties.length}</span
+                    >{t.properties}: {player.properties.length}</span
                 >
                 <!-- Minimal visualization of properties could go here -->
             </div>

@@ -3,6 +3,10 @@
     import IconButton from "@smui/icon-button";
     import Dialog, { Title, Content, Actions } from "@smui/dialog";
     import { gameStore, type Player } from "../stores/gameStore";
+    import { translations } from "../lib/translations";
+
+    let lang = $derived($gameStore.settings.language || "vi");
+    let t = $derived(translations[lang]);
 
     // In Svelte 5, we use runes for state
     let playerCount = $state(4);
@@ -58,16 +62,31 @@
 </script>
 
 <div class="setup-container">
+    <div class="top-bar">
+        <div class="lang-selector">
+            <IconButton
+                class="material-icons"
+                onclick={() =>
+                    gameStore.setLanguage(lang === "en" ? "vi" : "en")}
+            >
+                language
+            </IconButton>
+            <span class="lang-label">{lang.toUpperCase()}</span>
+        </div>
+    </div>
+
     {#if $gameStore.players.length > 0}
         <div class="resume-section">
             <h3 class="mdc-typography--headline5" style="margin-top: 0;">
-                Saved Game
+                {t.savedGame}
             </h3>
             <div class="resume-info">
                 <div class="info-row">
                     <span
-                        >Last Played: {$gameStore.lastModified
-                            ? new Date($gameStore.lastModified).toLocaleString()
+                        >{t.lastPlayed}: {$gameStore.lastModified
+                            ? new Date($gameStore.lastModified).toLocaleString(
+                                  lang === "vi" ? "vi-VN" : "en-US",
+                              )
                             : "N/A"}</span
                     >
                 </div>
@@ -86,19 +105,18 @@
                     onclick={() => gameStore.resumeGame()}
                     variant="raised"
                     class="resume-btn"
-                    style="background-color: #4CAF50;"
                 >
-                    <Label>RESUME CURRENT GAME</Label>
+                    <Label>{t.resumeGame}</Label>
                 </Button>
             </div>
         </div>
     {/if}
 
-    <h1 class="mdc-typography--headline3">New Game Setup</h1>
+    <h1 class="mdc-typography--headline3">{t.setupTitle}</h1>
 
     <div class="controls">
         <div class="player-count-row">
-            <span class="label">Number of Players</span>
+            <span class="label">{t.numPlayers}</span>
             <div class="count-selector">
                 <IconButton
                     class="material-icons"
@@ -164,10 +182,10 @@
 
     <!-- Quick Settings Section -->
     <div class="quick-settings">
-        <h3 class="mdc-typography--subtitle1">Quick Settings</h3>
+        <h3 class="mdc-typography--subtitle1">{t.quickSettings}</h3>
         <div class="settings-grid">
             <div class="setting-item">
-                <span class="label">Initial Money</span>
+                <span class="label">{t.initialMoney}</span>
                 <div class="setting-controls">
                     <IconButton
                         class="material-icons"
@@ -193,7 +211,7 @@
                 </div>
             </div>
             <div class="setting-item">
-                <span class="label">Salary per GO</span>
+                <span class="label">{t.salaryGo}</span>
                 <div class="setting-controls">
                     <IconButton
                         class="material-icons"
@@ -225,27 +243,26 @@
             variant="raised"
             style="padding: 1.5rem 3rem; font-size: 1.2rem; background-color: #6200ee;"
         >
-            <Label>Start New Game</Label>
+            <Label>{t.startNewGame}</Label>
         </Button>
     </div>
 
     <!-- Confirmation Dialog -->
     <Dialog bind:open={showConfirmDialog}>
-        <Title>Overwrite Saved Game?</Title>
+        <Title>{t.overwriteTitle}</Title>
         <Content>
-            Your current game progress will be lost. Are you sure you want to
-            start a new game?
+            {t.overwriteMsg}
         </Content>
         <Actions>
             <Button onclick={() => (showConfirmDialog = false)}>
-                <Label>Cancel</Label>
+                <Label>{t.cancel}</Label>
             </Button>
             <Button
                 onclick={confirmStart}
                 variant="raised"
                 style="background-color: #f44336;"
             >
-                <Label>Start New Game</Label>
+                <Label>{t.startNewGame}</Label>
             </Button>
         </Actions>
     </Dialog>
@@ -263,6 +280,30 @@
         flex-direction: column;
         justify-content: center;
         min-height: calc(100vh - 4rem);
+        position: relative;
+    }
+
+    .top-bar {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .lang-selector {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding-right: 12px;
+    }
+
+    .lang-label {
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: rgba(255, 255, 255, 0.7);
     }
 
     .controls {

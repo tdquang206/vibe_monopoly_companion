@@ -17,11 +17,12 @@ export interface Property {
 export interface GameEvent {
     id: string;
     timestamp: number;
-    type: 'PAYMENT' | 'RENT' | 'TAX' | 'REWARD' | 'TRADE' | 'OTHER';
+    type: 'PAYMENT' | 'RENT' | 'TAX' | 'REWARD' | 'TRADE' | 'MULTI_PAY' | 'MULTI_RECEIVE' | 'OTHER';
     description: string;
     amount: number;
     sourcePlayerId?: string; // payer
     targetPlayerId?: string; // receiver
+    isPerPlayer?: boolean; // For MULTI types
 }
 
 export interface Card {
@@ -57,7 +58,7 @@ const initialSettings: GameSettings = {
     initialBalance: 1500,
     goSalary: 200,
     freeParkingJackpot: false,
-    language: 'en',
+    language: 'vi',
 };
 
 const initialState: GameState = {
@@ -116,16 +117,38 @@ function createGameStore() {
         },
         addTransaction: (event: GameEvent) => {
             update(state => {
-                // Logic to update balances based on event
                 const newPlayers = state.players.map(p => {
                     let newBalance = p.balance;
-                    if (event.sourcePlayerId === p.id) {
-                        newBalance -= event.amount;
+
+                    if (event.type === 'MULTI_PAY') {
+                        // Source pays to ALL others
+                        if (event.sourcePlayerId === p.id) {
+                            const count = state.players.length - 1;
+                            newBalance -= event.amount * (event.isPerPlayer ? count : 1);
+                        } else {
+                            const share = event.isPerPlayer ? event.amount : (event.amount / (state.players.length - 1));
+                            newBalance += share;
+                        }
+                    } else if (event.type === 'MULTI_RECEIVE') {
+                        // Target receives from ALL others
+                        if (event.targetPlayerId === p.id) {
+                            const count = state.players.length - 1;
+                            newBalance += event.amount * (event.isPerPlayer ? count : 1);
+                        } else {
+                            const share = event.isPerPlayer ? event.amount : (event.amount / (state.players.length - 1));
+                            newBalance -= share;
+                        }
+                    } else {
+                        // Standard 1-to-1 or Bank transaction
+                        if (event.sourcePlayerId === p.id) {
+                            newBalance -= event.amount;
+                        }
+                        if (event.targetPlayerId === p.id) {
+                            newBalance += event.amount;
+                        }
                     }
-                    if (event.targetPlayerId === p.id) {
-                        newBalance += event.amount;
-                    }
-                    return { ...p, balance: newBalance };
+
+                    return { ...p, balance: Math.round(newBalance) };
                 });
 
                 const newState = {
@@ -140,6 +163,13 @@ function createGameStore() {
         updateSettings: (newSettings: Partial<GameSettings>) => {
             update(state => {
                 const newState = { ...state, settings: { ...state.settings, ...newSettings } };
+                saveToStorage(newState);
+                return newState;
+            });
+        },
+        setLanguage: (lang: 'en' | 'vi') => {
+            update(state => {
+                const newState = { ...state, settings: { ...state.settings, language: lang } };
                 saveToStorage(newState);
                 return newState;
             });

@@ -6,11 +6,15 @@
         PrimaryText,
         SecondaryText,
     } from "@smui/list";
-    import { gameStore } from "../stores/gameStore";
+    import { gameStore, type Player } from "../stores/gameStore";
+    import { translations } from "../lib/translations";
+
+    let lang = $derived($gameStore.settings.language || "vi");
+    let t = $derived(translations[lang]);
 
     // Sort events new to old
-    $: events = [...$gameStore.events].sort(
-        (a, b) => b.timestamp - a.timestamp,
+    let events = $derived(
+        [...$gameStore.events].sort((a, b) => b.timestamp - a.timestamp),
     );
 
     function getEventIcon(type: string) {
@@ -23,6 +27,10 @@
                 return "account_balance";
             case "REWARD":
                 return "emoji_events";
+            case "MULTI_PAY":
+                return "group_remove";
+            case "MULTI_RECEIVE":
+                return "group_add";
             case "TRADE":
                 return "swap_horiz";
             default:
@@ -31,13 +39,13 @@
     }
 
     function getPlayerName(id?: string) {
-        if (!id) return "Bank";
-        const p = $gameStore.players.find((x) => x.id === id);
+        if (!id) return t.bank;
+        const p = $gameStore.players.find((x: Player) => x.id === id);
         return p ? p.name : "Unknown";
     }
 
     function formatMoney(amount: number) {
-        return new Intl.NumberFormat("en-US", {
+        return new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", {
             style: "currency",
             currency: "USD",
             maximumFractionDigits: 0,
@@ -47,7 +55,7 @@
 
 <div class="log-container">
     <h3 class="mdc-typography--headline6" style="margin: 0 0 1rem 0;">
-        Transaction History
+        {t.history}
     </h3>
     <List twoLine nonInteractive dense class="log-list">
         {#each events as event}
@@ -62,17 +70,25 @@
                                 event.targetPlayerId,
                             )}
                         {:else if event.type === "TAX"}
-                            {getPlayerName(event.sourcePlayerId)} paid Tax
+                            {getPlayerName(event.sourcePlayerId)} ➔ {t.bank}
                         {:else if event.type === "REWARD"}
-                            {getPlayerName(event.targetPlayerId)} received Reward
+                            {t.bank} ➔ {getPlayerName(event.targetPlayerId)}
+                        {:else if event.type === "MULTI_PAY"}
+                            {getPlayerName(event.sourcePlayerId)} ➔ {t.allPlayers}
+                        {:else if event.type === "MULTI_RECEIVE"}
+                            {t.allPlayers} ➔ {getPlayerName(
+                                event.targetPlayerId,
+                            )}
                         {:else}
                             {event.description}
                         {/if}
                     </PrimaryText>
                     <SecondaryText>
-                        {formatMoney(event.amount)} - {new Date(
+                        {formatMoney(event.amount)}{event.isPerPlayer
+                            ? ` ${t.ea}`
+                            : ""} - {new Date(
                             event.timestamp,
-                        ).toLocaleTimeString()}
+                        ).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-US")}
                     </SecondaryText>
                 </Text>
             </Item>

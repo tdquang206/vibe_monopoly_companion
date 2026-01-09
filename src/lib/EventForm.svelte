@@ -8,42 +8,78 @@
         type Player,
         type GameEvent,
     } from "../stores/gameStore";
+    import { translations } from "../lib/translations";
 
-    export let open = false;
-    export let players: Player[] = [];
+    let { open = $bindable(false), players = [] } = $props<{
+        open: boolean;
+        players: Player[];
+    }>();
 
-    // Form State
-    let sourcePlayerId = "";
-    let targetPlayerId = "";
-    let transactionType:
-        | "PAYMENT"
-        | "RENT"
-        | "TAX"
-        | "REWARD"
-        | "TRADE"
-        | "OTHER" = "PAYMENT";
-    let amount = 0;
-    let description = "";
+    let lang = $derived($gameStore.settings.language || "vi");
+    let t = $derived(translations[lang]);
 
-    const types = [
-        { id: "RENT", label: "Rent" },
-        { id: "PAYMENT", label: "Direct Payment" },
-        { id: "TAX", label: "Bank Tax" },
-        { id: "REWARD", label: "Bank Reward" },
-        { id: "TRADE", label: "Trade" },
-    ];
+    // Form State (Svelte 5 Runes)
+    let pattern = $state<
+        "DIRECT" | "BANK_INC" | "BANK_EXP" | "MULTI_OUT" | "MULTI_IN"
+    >("DIRECT");
+    let sourcePlayerId = $state("");
+    let targetPlayerId = $state("");
+    let amount = $state(0);
+    let isPerPlayer = $state(true);
+    let description = $state("");
+
+    const patterns = $derived([
+        { id: "DIRECT", label: t.patterns.DIRECT },
+        { id: "BANK_INC", label: t.patterns.BANK_INC },
+        { id: "BANK_EXP", label: t.patterns.BANK_EXP },
+        { id: "MULTI_OUT", label: t.patterns.MULTI_OUT },
+        { id: "MULTI_IN", label: t.patterns.MULTI_IN },
+    ]);
 
     function handleSubmit() {
         if (amount <= 0) return;
 
+        let type: GameEvent["type"] = "PAYMENT";
+        let finalSource = sourcePlayerId;
+        let finalTarget = targetPlayerId;
+        let defaultDesc = "";
+
+        switch (pattern) {
+            case "BANK_INC":
+                type = "REWARD";
+                finalSource = ""; // Bank
+                defaultDesc = t.patterns.BANK_INC;
+                break;
+            case "BANK_EXP":
+                type = "TAX";
+                finalTarget = ""; // Bank
+                defaultDesc = t.patterns.BANK_EXP;
+                break;
+            case "MULTI_OUT":
+                type = "MULTI_PAY";
+                finalTarget = ""; // "All others" handled by store
+                defaultDesc = t.patterns.MULTI_OUT;
+                break;
+            case "MULTI_IN":
+                type = "MULTI_RECEIVE";
+                finalSource = ""; // "All others" handled by store
+                defaultDesc = t.patterns.MULTI_IN;
+                break;
+            case "DIRECT":
+                type = "PAYMENT";
+                defaultDesc = t.patterns.DIRECT;
+                break;
+        }
+
         const event: GameEvent = {
             id: crypto.randomUUID(),
             timestamp: Date.now(),
-            type: transactionType,
-            description: description || transactionType,
+            type,
+            description: description || defaultDesc,
             amount: amount,
-            sourcePlayerId: sourcePlayerId || undefined,
-            targetPlayerId: targetPlayerId || undefined,
+            sourcePlayerId: finalSource || undefined,
+            targetPlayerId: finalTarget || undefined,
+            isPerPlayer: pattern.startsWith("MULTI") ? isPerPlayer : undefined,
         };
 
         gameStore.addTransaction(event);
@@ -54,11 +90,15 @@
     function resetForm() {
         amount = 0;
         description = "";
-        // Keep players selected for convenience?
     }
 
     // Helper to ensure we don't pick same source/target
-    $: availableTargets = players.filter((p) => p.id !== sourcePlayerId);
+    let availableTargets = $derived(
+        players.filter((p: Player) => p.id !== sourcePlayerId),
+    );
+    let availableSources = $derived(
+        players.filter((p: Player) => p.id !== targetPlayerId),
+    );
 </script>
 
 <Dialog
@@ -66,28 +106,29 @@
     aria-labelledby="event-title"
     aria-describedby="event-content"
 >
-    <Title id="event-title">New Transaction</Title>
+    <Title id="event-title">{t.transactionType}</Title>
     <Content id="event-content">
         <div class="form-container">
-            <!-- Type Selector -->
+            <!-- Pattern Selector -->
             <Select
-                bind:value={transactionType}
-                label="Transaction Type"
+                bind:value={pattern}
+                label={t.transactionType}
                 style="width: 100%;"
             >
-                {#each types as type}
-                    <Option value={type.id}>{type.label}</Option>
+                {#each patterns as p}
+                    <Option value={p.id}>{p.label}</Option>
                 {/each}
             </Select>
 
             <!-- Source Player (Who Pays?) -->
-            {#if transactionType !== "REWARD"}
+            {#if pattern !== "BANK_INC"}
                 <Select
                     bind:value={sourcePlayerId}
-                    label={transactionType === "TRADE" ? "Player 1" : "Payer"}
+                    label={pattern === "MULTI_OUT" || pattern === "DIRECT"
+                        ? t.payer
+                        : t.from}
                     style="width: 100%; margin-top: 1rem;"
                 >
-                    <Option value="">None (Bank)</Option>
                     {#each players as player}
                         <Option value={player.id}>{player.name}</Option>
                     {/each}
@@ -95,26 +136,46 @@
             {/if}
 
             <!-- Target Player (Who Receives?) -->
-            {#if transactionType !== "TAX"}
+            {#if pattern === "DIRECT" || pattern === "BANK_INC"}
                 <Select
                     bind:value={targetPlayerId}
-                    label={transactionType === "TRADE"
-                        ? "Player 2"
-                        : "Receiver"}
+                    label={pattern === "DIRECT" ? t.receiver : t.to}
                     style="width: 100%; margin-top: 1rem;"
                 >
-                    <Option value="">None (Bank)</Option>
-                    {#each availableTargets as player}
+                    {#each pattern === "DIRECT" ? availableTargets : players as player}
                         <Option value={player.id}>{player.name}</Option>
                     {/each}
                 </Select>
+            {:else if pattern === "MULTI_IN"}
+                <Select
+                    bind:value={targetPlayerId}
+                    label={t.receiver}
+                    style="width: 100%; margin-top: 1rem;"
+                >
+                    {#each players as player}
+                        <Option value={player.id}>{player.name}</Option>
+                    {/each}
+                </Select>
+            {/if}
+
+            {#if pattern.startsWith("MULTI")}
+                <div
+                    style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem; color: rgba(255,255,255,0.7);"
+                >
+                    <input
+                        type="checkbox"
+                        bind:checked={isPerPlayer}
+                        id="per-player"
+                    />
+                    <label for="per-player">{t.perPlayer}</label>
+                </div>
             {/if}
 
             <!-- Amount -->
             <Textfield
                 type="number"
                 bind:value={amount}
-                label="Amount"
+                label={t.amount}
                 style="width: 100%; margin-top: 1rem;"
                 input$min="1"
             />
@@ -122,17 +183,17 @@
             <!-- Description -->
             <Textfield
                 bind:value={description}
-                label="Description (Optional)"
+                label={t.description}
                 style="width: 100%; margin-top: 1rem;"
             />
         </div>
     </Content>
     <Actions>
         <Button onclick={() => (open = false)}>
-            <Label>Cancel</Label>
+            <Label>{t.cancel}</Label>
         </Button>
         <Button onclick={handleSubmit} defaultAction disabled={amount <= 0}>
-            <Label>Submit</Label>
+            <Label>{t.submit}</Label>
         </Button>
     </Actions>
 </Dialog>

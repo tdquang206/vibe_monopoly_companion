@@ -94,8 +94,11 @@
   }
 
   /* Lists and Menus */
+  :global(.mdc-list-item),
+  :global(.mdc-deprecated-list-item),
   :global(.mdc-list-item__primary-text),
-  :global(.mdc-deprecated-list-item__primary-text) {
+  :global(.mdc-deprecated-list-item__primary-text),
+  :global(.mdc-list-item__text) {
     color: white !important;
   }
 
@@ -104,6 +107,7 @@
     color: rgba(255, 255, 255, 0.7) !important;
   }
 
+  :global(.mdc-list-item--selected),
   :global(.mdc-list-item--selected .mdc-list-item__primary-text) {
     color: #bb86fc !important;
   }
@@ -118,7 +122,27 @@
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5) !important;
   }
 
-  /* Improve tap highlighting */
+  /* Checkboxes and Form Fields */
+  :global(.mdc-form-field) {
+    color: white !important;
+  }
+
+  :global(
+      .mdc-checkbox:not(.mdc-checkbox--disabled)
+        .mdc-checkbox__native-control:enabled
+        ~ .mdc-checkbox__background
+    ) {
+    border-color: rgba(255, 255, 255, 0.7) !important;
+  }
+
+  :global(
+      .mdc-checkbox
+        .mdc-checkbox__native-control:checked
+        ~ .mdc-checkbox__background
+    ) {
+    background-color: #bb86fc !important;
+    border-color: #bb86fc !important;
+  }
   :global(button, a) {
     -webkit-tap-highlight-color: rgba(255, 255, 255, 0.1);
   }

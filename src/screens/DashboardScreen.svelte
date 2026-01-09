@@ -6,7 +6,10 @@
     import Fab, { Icon as FabIcon } from "@smui/fab";
     import IconButton from "@smui/icon-button";
     import { gameStore } from "../stores/gameStore";
+    import { translations } from "../lib/translations";
 
+    $: lang = $gameStore.settings.language || "vi";
+    $: t = translations[lang];
     $: players = $gameStore.players;
 
     // Modals
@@ -16,8 +19,21 @@
 
 <div class="dashboard">
     <header class="app-bar">
-        <h1 class="mdc-typography--headline5">Monopoly Companion</h1>
+        <h1 class="mdc-typography--headline5">{t.appName}</h1>
         <div class="actions">
+            <!-- Language Selector -->
+            <div class="lang-selector">
+                <IconButton
+                    class="material-icons"
+                    onclick={() =>
+                        gameStore.setLanguage(lang === "en" ? "vi" : "en")}
+                    title={lang === "en" ? "Tiếng Việt" : "English"}
+                >
+                    language
+                </IconButton>
+                <span class="lang-label">{lang.toUpperCase()}</span>
+            </div>
+
             <!-- Mobile: Show transaction log button -->
             <div class="mobile-only">
                 <IconButton
@@ -31,14 +47,10 @@
             <IconButton
                 class="material-icons"
                 onclick={() => gameStore.exitToMenu()}
-                title="Exit to Menu"
+                title={t.home}
             >
                 home
             </IconButton>
-            <!-- Placeholder for menu/settings -->
-            <Button onclick={() => alert("Settings not implemented yet")}
-                ><Icon class="material-icons">settings</Icon></Button
-            >
         </div>
     </header>
 
@@ -67,7 +79,7 @@
         ></div>
         <div class="bottom-sheet">
             <div class="bottom-sheet-header">
-                <h3 class="mdc-typography--headline6">Transaction History</h3>
+                <h3 class="mdc-typography--headline6">{t.history}</h3>
                 <IconButton
                     class="material-icons"
                     onclick={() => (showTransactionLog = false)}
@@ -118,6 +130,21 @@
         display: flex;
         gap: 0.5rem;
         align-items: center;
+    }
+
+    .lang-selector {
+        display: flex;
+        align-items: center;
+        margin-right: 0.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding-right: 12px;
+    }
+
+    .lang-label {
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: rgba(255, 255, 255, 0.7);
     }
 
     .main-content {
