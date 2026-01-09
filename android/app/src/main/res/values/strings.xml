@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">monopoly-companion</string>
+    <string name="title_activity_main">monopoly-companion</string>
+    <string name="package_name">com.quang.truong.monopoly</string>
+    <string name="custom_url_scheme">com.quang.truong.monopoly</string>
+</resources>
