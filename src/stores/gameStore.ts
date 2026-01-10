@@ -72,9 +72,24 @@ const initialState: GameState = {
 };
 
 function createGameStore() {
-    // Load from local storage or use initial state
-    const storedState = localStorage.getItem('monopoly_game_state');
-    const startState = storedState ? JSON.parse(storedState) : initialState;
+    let startState = initialState;
+    try {
+        const stored = localStorage.getItem('monopoly_game_state');
+        if (stored) {
+            const parsed = JSON.parse(stored);
+            // Deep merge essential parts (settings) to prevent crashes
+            startState = {
+                ...initialState,
+                ...parsed,
+                settings: {
+                    ...initialState.settings,
+                    ...(parsed.settings || {})
+                }
+            };
+        }
+    } catch (e) {
+        console.error('Failed to load game state from storage', e);
+    }
 
     const { subscribe, set, update } = writable<GameState>(startState);
 

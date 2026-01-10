@@ -94,7 +94,7 @@
                     {#each $gameStore.players as p}
                         <div
                             class="saved-player-tag"
-                            style="border-left: 4px solid {p.color}"
+                            style="background-color: {p.color}; color: white;"
                         >
                             <span class="p-name">{p.name}</span>
                             <span class="p-balance">${p.balance}</span>
@@ -148,7 +148,10 @@
 
     <div class="player-grid">
         {#each players as player, i}
-            <div class="player-setup-card">
+            <div
+                class="player-setup-card"
+                style="background-color: {player.color}; color: white;"
+            >
                 <div class="player-row">
                     <div class="color-circle-wrapper">
                         <input
@@ -196,9 +199,20 @@
                             });
                         }}>remove</IconButton
                     >
-                    <span class="value"
-                        >${$gameStore.settings.initialBalance}</span
-                    >
+                    <div class="input-with-prefix">
+                        <span class="currency">$</span>
+                        <input
+                            type="number"
+                            value={$gameStore.settings.initialBalance}
+                            oninput={(e) =>
+                                gameStore.updateSettings({
+                                    initialBalance: Number(
+                                        e.currentTarget.value,
+                                    ),
+                                })}
+                            class="compact-input"
+                        />
+                    </div>
                     <IconButton
                         class="material-icons"
                         onclick={() => {
@@ -222,7 +236,18 @@
                             });
                         }}>remove</IconButton
                     >
-                    <span class="value">${$gameStore.settings.goSalary}</span>
+                    <div class="input-with-prefix">
+                        <span class="currency">$</span>
+                        <input
+                            type="number"
+                            value={$gameStore.settings.goSalary}
+                            oninput={(e) =>
+                                gameStore.updateSettings({
+                                    goSalary: Number(e.currentTarget.value),
+                                })}
+                            class="compact-input"
+                        />
+                    </div>
                     <IconButton
                         class="material-icons"
                         onclick={() => {
@@ -273,7 +298,7 @@
         width: 95%;
         max-width: 800px;
         margin: auto; /* Vertical and horizontal centering in flex parent */
-        padding: 2rem 1rem;
+        padding: 4rem 1rem 2rem;
         text-align: center;
         color: white;
         display: flex;
@@ -290,6 +315,7 @@
         display: flex;
         gap: 0.5rem;
         align-items: center;
+        z-index: 100;
     }
 
     .lang-selector {
@@ -382,16 +408,15 @@
 
     .player-setup-card {
         background-color: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 12px;
         padding: 0.75rem 1rem;
         transition: all 0.2s;
+        color: white;
     }
 
     .player-setup-card:focus-within {
-        background-color: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        filter: brightness(1.1);
         transform: translateY(-2px);
     }
 
@@ -438,6 +463,7 @@
         flex-direction: column;
         align-items: flex-start;
         min-width: 100px;
+        transition: transform 0.2s;
     }
 
     .p-name {
@@ -490,10 +516,46 @@
         gap: 0.25rem;
     }
 
-    .setting-controls .value {
+    .input-with-prefix {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        padding: 0 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: border-color 0.2s;
+    }
+
+    .input-with-prefix:focus-within {
+        border-color: rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .currency {
         font-size: 1.1rem;
         font-weight: bold;
-        min-width: 70px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .compact-input {
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: bold;
+        width: 80px;
+        padding: 0.5rem 0.25rem;
+        text-align: left;
+        outline: none;
+        appearance: none;
+        -moz-appearance: textfield;
+        -webkit-appearance: none;
+    }
+
+    .compact-input::-webkit-outer-spin-button,
+    .compact-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
 
     :global(.setting-controls .mdc-icon-button) {

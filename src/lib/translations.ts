@@ -31,11 +31,11 @@ export const translations = {
         home: "Home",
         settings: "Settings",
         patterns: {
-            DIRECT: "Player to Player",
-            BANK_INC: "Bank to Player (Go, Reward)",
-            BANK_EXP: "Player to Bank (Tax, Fine)",
-            MULTI_OUT: "Player to Others (Donation)",
-            MULTI_IN: "Others to Player (Birthday)"
+            DIRECT: "Player >> Player",
+            BANK_INC: "Bank >> Player (Go, Reward)",
+            BANK_EXP: "Player >> Bank (Tax, Fine)",
+            MULTI_OUT: "Player >> Others (Donation)",
+            MULTI_IN: "Others >> Player (Birthday)"
         }
     },
     vi: {
@@ -70,11 +70,11 @@ export const translations = {
         home: "Trang Chủ",
         settings: "Cài Đặt",
         patterns: {
-            DIRECT: "Người sang Người",
-            BANK_INC: "Ngân Hàng sang Người (Thưởng)",
-            BANK_EXP: "Người sang Ngân Hàng (Thuế, Phạt)",
-            MULTI_OUT: "Người sang Tất Cả (Quyên góp)",
-            MULTI_IN: "Tất Cả sang Người (Sinh nhật)"
+            DIRECT: "Người >> Người",
+            BANK_INC: "Ngân Hàng >> Người (Thưởng)",
+            BANK_EXP: "Người >> Ngân Hàng (Thuế, Phạt)",
+            MULTI_OUT: "Người >> Tất Cả (Quyên góp)",
+            MULTI_IN: "Tất Cả >> Người (Sinh nhật)"
         }
     }
 };

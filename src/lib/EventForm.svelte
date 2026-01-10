@@ -8,7 +8,7 @@
         type Player,
         type GameEvent,
     } from "../stores/gameStore";
-    import { translations } from "../lib/translations";
+    import { translations } from "./translations";
 
     let { open = $bindable(false), players = [] } = $props<{
         open: boolean;
@@ -121,39 +121,37 @@
             </Select>
 
             <!-- Source Player (Who Pays?) -->
-            {#if pattern !== "BANK_INC"}
+            {#if pattern === "DIRECT" || pattern === "BANK_EXP" || pattern === "MULTI_OUT"}
                 <Select
                     bind:value={sourcePlayerId}
-                    label={pattern === "MULTI_OUT" || pattern === "DIRECT"
-                        ? t.payer
-                        : t.from}
+                    label={t.from}
                     style="width: 100%; margin-top: 1rem;"
                 >
                     {#each players as player}
-                        <Option value={player.id}>{player.name}</Option>
+                        <Option
+                            value={player.id}
+                            style="background-color: {player.color} !important; color: white !important; margin-bottom: 2px; border-radius: 4px;"
+                        >
+                            {player.name}
+                        </Option>
                     {/each}
                 </Select>
             {/if}
 
             <!-- Target Player (Who Receives?) -->
-            {#if pattern === "DIRECT" || pattern === "BANK_INC"}
-                <Select
-                    bind:value={targetPlayerId}
-                    label={pattern === "DIRECT" ? t.receiver : t.to}
-                    style="width: 100%; margin-top: 1rem;"
-                >
-                    {#each pattern === "DIRECT" ? availableTargets : players as player}
-                        <Option value={player.id}>{player.name}</Option>
-                    {/each}
-                </Select>
-            {:else if pattern === "MULTI_IN"}
+            {#if pattern === "DIRECT" || pattern === "BANK_INC" || pattern === "MULTI_IN"}
                 <Select
                     bind:value={targetPlayerId}
                     label={t.receiver}
                     style="width: 100%; margin-top: 1rem;"
                 >
-                    {#each players as player}
-                        <Option value={player.id}>{player.name}</Option>
+                    {#each pattern === "DIRECT" ? availableTargets : players as player}
+                        <Option
+                            value={player.id}
+                            style="background-color: {player.color} !important; color: white !important; margin-bottom: 2px; border-radius: 4px;"
+                        >
+                            {player.name}
+                        </Option>
                     {/each}
                 </Select>
             {/if}

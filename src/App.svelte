@@ -34,21 +34,23 @@
   :global(*) {
     /* Better touch scrolling on all elements */
     -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
   }
 
   :global(html) {
     /* Prevent pull-to-refresh on mobile */
     overscroll-behavior-y: contain;
+    overflow-x: hidden;
   }
 
   main {
-    width: 90%;
-    max-width: 1200px;
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     position: relative;
+    overflow: hidden;
   }
 
   /* Comprehensive Dark Mode Overrides */
@@ -100,6 +102,22 @@
   :global(.mdc-deprecated-list-item__primary-text),
   :global(.mdc-list-item__text) {
     color: white !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+
+  :global(.mdc-list-item),
+  :global(.mdc-deprecated-list-item) {
+    height: auto !important;
+    min-height: 48px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  }
+
+  :global(.mdc-list-item:last-child),
+  :global(.mdc-deprecated-list-item:last-child) {
+    border-bottom: none !important;
   }
 
   :global(.mdc-list-item__secondary-text),
@@ -113,6 +131,20 @@
   }
 
   :global(.material-icons) {
+    font-family: "Material Icons" !important;
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
     color: white;
   }
 

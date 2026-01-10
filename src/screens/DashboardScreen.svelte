@@ -109,21 +109,31 @@
         height: 100vh;
         width: 100%;
         overflow: hidden;
+        background: radial-gradient(circle at top right, #1e1e2e, #121212);
     }
 
     .app-bar {
-        padding: 1rem 1.5rem;
-        background: rgba(0, 0, 0, 0.2);
+        padding: 0.75rem 1.5rem;
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-shrink: 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 10;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
     }
 
     .app-bar h1 {
-        font-size: 1.25rem;
+        font-size: 1.4rem;
+        font-weight: 700;
         margin: 0;
+        background: linear-gradient(120deg, #fff 0%, #aaa 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
 
     .actions {
@@ -136,23 +146,30 @@
         display: flex;
         align-items: center;
         margin-right: 0.5rem;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 20px;
         padding-right: 12px;
+        transition: all 0.2s;
+    }
+
+    .lang-selector:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
     }
 
     .lang-label {
         font-size: 0.8rem;
         font-weight: bold;
-        color: rgba(255, 255, 255, 0.7);
+        color: rgba(255, 255, 255, 0.8);
     }
 
     .main-content {
         flex: 1;
         display: grid;
-        grid-template-columns: 1fr 350px;
-        gap: 2rem;
-        padding: 1.5rem;
+        grid-template-columns: 1fr 380px;
+        gap: 2.5rem;
+        padding: 2rem;
         overflow: hidden;
     }
 
@@ -161,6 +178,7 @@
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
         gap: 1rem;
         overflow-y: auto;
+        overflow-x: hidden;
         padding-right: 0.5rem;
         align-content: start;
     }
